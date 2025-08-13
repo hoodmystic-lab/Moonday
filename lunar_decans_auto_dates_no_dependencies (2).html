@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>🌙 MoonDay App 🌙</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg1:#2b1d47;
+      --bg2:#0b0f14;
+      --accent:#e6e6e6;
+      --ring: rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box}
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif; background: radial-gradient(1200px 800px at 80% -15%, rgba(255,255,255,.06), transparent 50%), linear-gradient(135deg, var(--bg1), var(--bg2)); color: #f5f8ff; display: grid; place-items: center; min-height: 100vh; }
+    .card {
+      position:relative; overflow:hidden; text-align:center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.28));
+      padding: 26px 24px 22px;
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,.06);
+      width:min(460px, 92vw);
+    }
+    .header{ display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px; }
+    .glyphWrap{ position:relative; width:56px; height:56px; border-radius:14px; display:grid; place-items:center; 
+      background: radial-gradient(180px 120px at 70% 0%, rgba(255,255,255,.12), transparent 60%), linear-gradient(145deg, color-mix(in srgb, var(--accent) 14%, black), color-mix(in srgb, var(--accent) 45%, black));
+      border:1px solid var(--ring); box-shadow: inset 0 0 30px rgba(255,255,255,.06);
+    }
+    .glyph{ font-size:30px; line-height:1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+    .title{ font-weight:700; letter-spacing:.3px; font-size:20px; }
+    .date { font-size: 13px; opacity: 0.85; margin-top:2px; }
+    .meta { font-size: 14px; opacity: 0.92; margin: 10px 0 12px; line-height: 1.35; color:#d8e2ff; white-space: pre-line; }
+    .wisdom { font-size: 18px; line-height: 1.45; font-weight:600; color:#ffffff; }
+    .divider{ height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); margin:14px 0; }
+    .stamp{ margin-top:12px; font-size:12px; color:#b7c7ef; opacity:.9 }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="glyphWrap"><div class="glyph" id="glyph">♈︎</div></div>
+      <div>
+        <div class="title">🌙 MoonDay App 🌙</div>
+        <div class="date" id="date"></div>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="divider"></div>
+    <div class="wisdom" id="wisdom"></div>
+    <div class="stamp" id="stamp">Auto‑refreshes at local midnight</div>
+  </div>
+
+  <script>
+    // ---- Sign themes: glyph + palette (Aries emphasized) ----
+    const SIGN_THEME = {
+      Aries:       { glyph:'♈︎', bg1:'#3a0b0b', bg2:'#0d0b10', accent:'#ff6b6b' },
+      Taurus:      { glyph:'♉︎', bg1:'#123122', bg2:'#0c1a16', accent:'#78d2a6' },
+      Gemini:      { glyph:'♊︎', bg1:'#0b1f33', bg2:'#0b1020', accent:'#7fc8ff' },
+      Cancer:      { glyph:'♋︎', bg1:'#0a2230', bg2:'#07161e', accent:'#6bd1e8' },
+      Leo:         { glyph:'♌︎', bg1:'#2a1308', bg2:'#0e0b07', accent:'#ffb865' },
+      Virgo:       { glyph:'♍︎', bg1:'#0e2a18', bg2:'#08150c', accent:'#8ee0b2' },
+      Libra:       { glyph:'♎︎', bg1:'#141436', bg2:'#0c0c1e', accent:'#9aa0ff' },
+      Scorpio:     { glyph:'♏︎', bg1:'#2a0b1c', bg2:'#0d0810', accent:'#ff6fa8' },
+      Sagittarius: { glyph:'♐︎', bg1:'#1c0c2d', bg2:'#0a0810', accent:'#d29bff' },
+      Capricorn:   { glyph:'♑︎', bg1:'#0b1f22', bg2:'#071416', accent:'#8ed8e0' },
+      Aquarius:    { glyph:'♒︎', bg1:'#0b2233', bg2:'#08131d', accent:'#7ed1ff' },
+      Pisces:      { glyph:'♓︎', bg1:'#0a2230', bg2:'#07161c', accent:'#76e1da' }
+    };
+
+    // ---- August 13–31, 2025 data (sign, decan, Minor, Major, wisdom) ----
+    const dailyData = {
+      "2025-08-13": { sign: "Aries",       decan: "2nd Decan", minor: "3 of Wands",        major: "The Emperor",   wisdom: "Clear one thing fully before starting another." },
+      "2025-08-14": { sign: "Aries",       decan: "3rd Decan", minor: "4 of Wands",        major: "The Emperor",   wisdom: "Protect the quiet spaces in your mind today." },
+      "2025-08-15": { sign: "Taurus",      decan: "2nd Decan", minor: "6 of Pentacles",    major: "The Hierophant", wisdom: "Act with intention; delay is a choice too." },
+      "2025-08-16": { sign: "Taurus",      decan: "3rd Decan", minor: "7 of Pentacles",    major: "The Hierophant", wisdom: "Tend to what you’ve neglected, however small." },
+      "2025-08-17": { sign: "Gemini",      decan: "2nd Decan", minor: "9 of Swords",       major: "The Lovers",     wisdom: "Small, steady steps move mountains." },
+      "2025-08-18": { sign: "Gemini",      decan: "3rd Decan", minor: "10 of Swords",      major: "The Lovers",     wisdom: "Choose your battles; peace is also a victory." },
+      "2025-08-19": { sign: "Cancer",      decan: "2nd Decan", minor: "3 of Cups",         major: "The Chariot",    wisdom: "Listen more than you speak today." },
+      "2025-08-20": { sign: "Cancer",      decan: "3rd Decan", minor: "4 of Cups",         major: "The Chariot",    wisdom: "One focused act can shift the entire day." },
+      "2025-08-21": { sign: "Leo",         decan: "1st Decan", minor: "5 of Wands",        major: "Strength",       wisdom: "Rest is part of the work." },
+      "2025-08-22": { sign: "Leo",         decan: "2nd Decan", minor: "6 of Wands",        major: "Strength",       wisdom: "Begin again without carrying yesterday’s weight." },
+      "2025-08-23": { sign: "Virgo",       decan: "1st Decan", minor: "8 of Pentacles",    major: "The Hermit",     wisdom: "Notice what truly matters, and tend to it first." },
+      "2025-08-24": { sign: "Virgo",       decan: "2nd Decan", minor: "9 of Pentacles",    major: "The Hermit",     wisdom: "Discipline creates the space for freedom." },
+      "2025-08-25": { sign: "Virgo",       decan: "3rd Decan", minor: "10 of Pentacles",   major: "The Hermit",     wisdom: "Patience sharpens your vision." },
+      "2025-08-26": { sign: "Libra",       decan: "2nd Decan", minor: "3 of Swords",       major: "Justice",        wisdom: "Your energy follows your attention; guard it well." },
+      "2025-08-27": { sign: "Scorpio",     decan: "1st Decan", minor: "5 of Cups",         major: "Death",          wisdom: "Release what no longer serves you." },
+      "2025-08-28": { sign: "Scorpio",     decan: "2nd Decan", minor: "6 of Cups",         major: "Death",          wisdom: "Clarity comes after the pause." },
+      "2025-08-29": { sign: "Sagittarius", decan: "1st Decan", minor: "8 of Wands",        major: "Temperance",     wisdom: "Direct your will toward what nourishes." },
+      "2025-08-30": { sign: "Sagittarius", decan: "2nd Decan", minor: "9 of Wands",        major: "Temperance",     wisdom: "Let stillness be your strength." },
+      "2025-08-31": { sign: "Capricorn",   decan: "1st Decan", minor: "2 of Pentacles",    major: "The Devil",      wisdom: "Focus on the root, not the branches." }
+    };
+
+    // ---- Auto-compute future days (e.g., September 2025) if not in dailyData ----
+    const MAJOR_BY_SIGN = {
+      Aries:'The Emperor', Taurus:'The Hierophant', Gemini:'The Lovers', Cancer:'The Chariot', Leo:'Strength', Virgo:'The Hermit', Libra:'Justice', Scorpio:'Death', Sagittarius:'Temperance', Capricorn:'The Devil', Aquarius:'The Star', Pisces:'The Moon'
+    };
+    const MINOR_BY_SIGN = {
+      Aries:['2 of Wands','3 of Wands','4 of Wands'],
+      Taurus:['5 of Pentacles','6 of Pentacles','7 of Pentacles'],
+      Gemini:['8 of Swords','9 of Swords','10 of Swords'],
+      Cancer:['2 of Cups','3 of Cups','4 of Cups'],
+      Leo:['5 of Wands','6 of Wands','7 of Wands'],
+      Virgo:['8 of Pentacles','9 of Pentacles','10 of Pentacles'],
+      Libra:['2 of Swords','3 of Swords','4 of Swords'],
+      Scorpio:['5 of Cups','6 of Cups','7 of Cups'],
+      Sagittarius:['8 of Wands','9 of Wands','10 of Wands'],
+      Capricorn:['2 of Pentacles','3 of Pentacles','4 of Pentacles'],
+      Aquarius:['5 of Swords','6 of Swords','7 of Swords'],
+      Pisces:['8 of Cups','9 of Cups','10 of Cups']
+    };
+
+    const MEAN_DEG_PER_DAY = 13.176358; // sidereal mean motion
+    const ZODIAC_SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+    const ANCHOR_DATE = new Date('2025-08-31T12:00:00Z');
+    const ANCHOR_ABS_DEG = 270 + 1.27; // Capricorn 1.27°
+
+    function absDegForDate(d){
+      const days = Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(),12,0,0) - ANCHOR_DATE.getTime())/86400000);
+      let deg = ANCHOR_ABS_DEG + days*MEAN_DEG_PER_DAY; deg = ((deg%360)+360)%360; return deg;
+    }
+    function signFromAbs(deg){ const idx = Math.floor(deg/30)%12; return ZODIAC_SIGNS[idx]; }
+    function decanFromAbs(deg){ const within = deg%30; const ord = Math.floor(within/10)+1; return ord===1?'1st Decan':ord===2?'2nd Decan':'3rd Decan'; }
+    function minorFor(sign, deg){ const within = deg%30; const di = Math.floor(within/10); return MINOR_BY_SIGN[sign][di]; }
+
+    // Moon phase → short directive
+    function moonPhase(d){
+      const synodic = 29.53058867; const epoch = Date.UTC(2001,0,6,18,14,0);
+      const days = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(),12,0,0)-epoch)/86400000; let age=((days%synodic)+synodic)%synodic;
+      if (age<1.84566) return 'New'; if (age<5.53699) return 'Waxing Crescent'; if (age<9.22831) return 'First Quarter'; if (age<12.91963) return 'Waxing Gibbous'; if (age<16.61096) return 'Full'; if (age<20.30228) return 'Waning Gibbous'; if (age<23.99361) return 'Last Quarter'; if (age<27.68493) return 'Waning Crescent'; return 'New';
+    }
+    const PHASE_LINE = {
+      'New':"Begin one thing cleanly.", 'Waxing Crescent':"Keep the first promise.", 'First Quarter':"Choose, cut, proceed.", 'Waxing Gibbous':"Refine and remove friction.", 'Full':"Share once with clarity.", 'Waning Gibbous':"Review and teach one insight.", 'Last Quarter':"Close one open loop.", 'Waning Crescent':"Wind down; prepare the ground."
+    };
+
+    function autoComputeEntry(date){
+      const d = new Date(date.getTime()); d.setHours(12,0,0,0);
+      const abs = absDegForDate(d);
+      const sign = signFromAbs(abs);
+      const decan = decanFromAbs(abs);
+      const minor = minorFor(sign, abs);
+      const major = MAJOR_BY_SIGN[sign];
+      const wisdom = PHASE_LINE[moonPhase(d)];
+      return {sign, decan, minor, major, wisdom};
+    }
+
+    function applyThemeFor(sign){
+      const t = SIGN_THEME[sign] || SIGN_THEME.Aries;
+      document.documentElement.style.setProperty('--bg1', t.bg1);
+      document.documentElement.style.setProperty('--bg2', t.bg2);
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.getElementById('glyph').textContent = t.glyph;
+    }
+
+    function showTodayData(){
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const dateStr = today.toISOString().split('T')[0];
+      const dateEl = document.getElementById('date');
+      const metaEl = document.getElementById('meta');
+      const wisdomEl = document.getElementById('wisdom');
+
+      dateEl.textContent = today.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+
+      let entry = dailyData[dateStr];
+      if(!entry){ entry = autoComputeEntry(today); }
+
+      if(entry){
+        applyThemeFor(entry.sign);
+        metaEl.textContent = `${entry.sign} • ${entry.decan} • Minor: ${entry.minor} • Major: ${entry.major}`;
+        wisdomEl.textContent = entry.wisdom;
+      } else {
+        applyThemeFor('Aries');
+        metaEl.textContent = "No data for today.";
+        wisdomEl.textContent = "Hold the frame; finish one true thing.";
+      }
+    }
+
+    function scheduleMidnightRefresh(){
+      const now = new Date();
+      const next = new Date(now); next.setHours(24,0,0,0);
+      setTimeout(()=>{ showTodayData(); scheduleMidnightRefresh(); }, Math.max(1000, next-now));
+    }
+
+    showTodayData();
+    scheduleMidnightRefresh();
+  </script>
+</body>
+</html>

@@ -184,6 +184,52 @@
 
     showTodayData();
     scheduleMidnightRefresh();
+    <section id="comments" style="margin-top:2rem;">
+  <h2>Comments</h2>
+  <div id="commentList"></div>
+  <textarea id="commentInput" placeholder="Share your thoughts..." rows="3" style="width:100%;margin-top:8px;"></textarea>
+  <button id="postComment" style="margin-top:8px;">Post Comment</button>
+</section>
+
+<script>
+(function(){
+  const commentList = document.getElementById('commentList');
+  const commentInput = document.getElementById('commentInput');
+  const postBtn = document.getElementById('postComment');
+  
+  const todayKey = `comments-${new Date().toISOString().slice(0,10)}`;
+
+  function renderComments(){
+    commentList.innerHTML = '';
+    const comments = JSON.parse(localStorage.getItem(todayKey) || '[]');
+    if(comments.length === 0){
+      commentList.innerHTML = '<p><small>No comments yet — be the first.</small></p>';
+    } else {
+      comments.forEach(c => {
+        const div = document.createElement('div');
+        div.style.borderBottom = '1px solid #334';
+        div.style.padding = '6px 0';
+        div.textContent = c;
+        commentList.appendChild(div);
+      });
+    }
+  }
+
+  postBtn.addEventListener('click', () => {
+    const text = commentInput.value.trim().replace(/<[^>]+>/g,'');
+    if(!text) return alert('Please enter a comment.');
+    const comments = JSON.parse(localStorage.getItem(todayKey) || '[]');
+    comments.push(text);
+    localStorage.setItem(todayKey, JSON.stringify(comments));
+    commentInput.value = '';
+    renderComments();
+  });
+
+  renderComments();
+})();
+</script>
+
   </script>
+
 </body>
 </html>
